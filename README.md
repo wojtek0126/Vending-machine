@@ -4,12 +4,13 @@ FieldKit is a QA portfolio simulation of an industrial vending machine for workp
 
 ## Project objectives
 
-The project is intended to demonstrate testable vending workflows, inventory and employee business rules, simulated device communication, failure injection, fleet software releases, and observable transaction history. The implementation is being delivered in milestones; the current milestone provides the application foundation and core vending experience.
+The project demonstrates testable vending workflows, inventory and employee rules, simulated device communication, deterministic failure injection, and observable transaction history. Simulated software releases are not implemented.
 
 ## Architecture
 
 - `src/domain/` contains typed business models and pure vending transaction rules.
 - `src/data/` contains deterministic seed fixtures and the browser LocalStorage adapter.
+- `src/api/` contains the in-process simulated API, fleet operations, faults, reconciliation and audit events.
 - `src/ui/` contains the React presentation layer.
 - `vite.config.ts` configures the Vite development/build pipeline and GitHub Pages base path.
 
@@ -71,25 +72,35 @@ These are simulated identities, not authentication accounts.
 ## Current business rules
 
 - A dispense request requires an active employee, an online device, a stocked slot, and product permission.
-- Daily and monthly allocation limits are checked per employee across all products against completed transactions.
+- Daily and monthly allocation limits are checked per employee across all products. Processing transactions reserve an allowance, as do completed and physically dispensed transactions awaiting reconciliation.
 - Rejected requests do not change inventory.
-- A successful simulated dispense decrements the local device slot once and records a corresponding inventory movement.
+- A successful simulated dispense decrements the selected device slot once and records a corresponding inventory movement. Central inventory remains unchanged until synchronization.
+- A lost confirmation, sensor failure, connection loss, or restart during the simulated dispense records physical delivery and moves the transaction to `Awaiting reconciliation`. Confirming it never dispenses another item.
+- Allocation limits include physically delivered transactions awaiting reconciliation. Resetting allocation counters is logged.
 - Transaction IDs and correlation IDs use predictable sequences for repeatable test setup.
 
 ## Simulated device communication
 
-The current milestone has one seeded online device. Dispensing is a deterministic UI simulation: a request enters `Processing`, then completes after a short presentation delay. Device inventory and transactions are persisted in LocalStorage. No real hardware protocol or network service is used.
+The in-process simulated API operates on five independent seeded devices with separate local and central slot snapshots. Dispensing enters `Processing`, then finishes after a deterministic presentation delay. Device inventory, transactions, faults and audit logs are persisted in LocalStorage. Synchronization explicitly copies device inventory to central state; failures leave discrepancies visible. The device model does not implement a real HTTP server, backend, database, hardware protocol, or network service.
+
+The administration panel supports selecting devices and changing simulated status; comparing and synchronizing inventory; refilling, adjusting and reassigning empty slots; creating/editing products and employees; configuring permissions and allocation limits; reconciling confirmed physical delivery; and viewing/filtering/exporting transactions and logs. These are demo controls, not production authentication.
 
 ## Fault injection
 
-Fault injection is not implemented in the current milestone. It is planned alongside the multi-device fleet and synchronization workflows.
+Faults are selected per device and can be one-time (consumed when triggered) or persistent. Supported scenarios are offline, lost connection, empty slot, motor malfunction, jam, sensor failure, delayed response, HTTP 500/503, duplicate completion, lost confirmation, synchronization failure, invalid response, restart, and incompatible software. The simulator uses a fixed priority when multiple faults apply at the same stage. Faults affect simulated state only; no real HTTP responses or hardware events are generated. A visible indicator and audit entries expose active and triggered faults.
 
 ## Known limitations
 
-- Administration, employee editing, inventory operations, multiple devices, fault injection, system logs/export, and release management are not implemented yet.
-- Allocation counters are derived from locally stored completed transactions and are not secure authorization.
+- Simulated release management, actual remote APIs, and real hardware are not implemented.
+- Allocation counters are derived from locally stored processing, completed and physically dispensed transactions awaiting reconciliation; they are not secure authorization.
 - LocalStorage is browser-local demonstration persistence; it is not a shared or durable database.
-- A browser reload during the short in-flight animation can leave a transaction in `Processing`; recovery/reconciliation is planned for the device/fault milestone.
+- A browser reload during the in-flight animation can leave a transaction in `Processing`. It remains visible in pending transactions and is not automatically retried; recovery for that case is not implemented.
+- Concurrent browser tabs are not coordinated; do not use them to simulate concurrent devices or production-grade exactly-once processing.
+- Synchronization is a manual device-to-central snapshot, not a conflict-resolution protocol. Slot reassignment requires emptying the device slot first.
+
+## Verification
+
+Run `npm test` for deterministic domain and simulated API tests and `npm run build` for TypeScript and the production bundle. The simulator is intended for future browser automation; it is not a substitute for testing real integrations.
 
 ## GitHub Pages deployment
 

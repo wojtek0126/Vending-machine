@@ -2,13 +2,13 @@
 
 ## Context and scope
 
-Audit baseline: `main` at `cbeb475`; React/Vite, one simulated device and browser LocalStorage. There is no backend, real actuator, central inventory, release service, or hardware communication. Selectors available: `employee-select`, `slot-{id}`, `dispense-button`, `dispense-result`, `transaction-{id}`, `reset-demo`.
+Initial audit baseline: `main` at `cbeb475` had one simulated device. The updated application has five simulated devices and local/central inventory snapshots in browser LocalStorage. There is no real backend, actuator, release service, or hardware communication. Selectors include `device-select`, `employee-select`, `slot-{id}`, `dispense-button`, `dispense-result`, `transaction-{id}`, `reset-demo`, and `admin-{section}`.
 
 ## Priorities
 
 1. **P0:** successful dispense decrements once; rejected/empty requests never decrement or go negative; employee access and allocation caps.
 2. **P1:** persistence, recovery after interruption, observable device health, transaction/correlation traceability, stock threshold boundary, responsive accessibility.
-3. **P2:** administration, multi-device synchronization, deterministic faults and release gates, once implemented.
+3. **P2:** administration, multi-device synchronization and deterministic faults; release gates once implemented.
 
 Use Vitest for pure domain rules and transition/boundary cases. Use Cypress for React/LocalStorage integration: deterministic seeded state before page load, user actions, visible results and persisted movements. Future tests must exercise simulated communication boundaries independently of real hardware. Manual exploratory testing covers keyboard, mobile, interruption and confusing/incomplete states.
 
@@ -28,5 +28,5 @@ Entry: requirements reviewed, lockfile installed, deterministic fixture and reac
 
 1. Audit, risk register, traceability and executable baseline.
 2. Cypress smoke and existing-domain regression, reports and CI; distinguish unavailable scenarios.
-3. Expand to new hardware/fleet/admin/release capabilities only after implementation and agreed acceptance criteria.
+3. Expand coverage for simulated hardware/fleet/admin capabilities and, once implemented, release gates.
 4. Human-reviewed AI QA assistance and evaluation, followed by an evidence-labelled dashboard.

@@ -10,3 +10,11 @@
 - Pages deployment: **not verified**; the Pages hostname did not resolve from this environment.
 
 Results are not evidence of hardware, fleet, administration, release, or synchronization behavior.
+
+## Combined QA and simulator worktree — 2026-12-04
+
+- Baseline: simulator merge `33001cc` integrated into the QA branch (before the integration commit).
+- TypeScript checks and GitHub Pages production build: passed on Node 26.13.0.
+- Vitest: 28 passed, 0 failed, including simulated device faults, synchronization and transaction rules.
+- Cypress: not re-run; the locally installed Cypress executable remains unavailable. GitHub Actions approval and execution are still required.
+- A prior simulator-branch browser walkthrough exercised lost confirmation, reconciliation and synchronization; this does not establish full UI regression coverage.

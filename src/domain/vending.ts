@@ -12,13 +12,15 @@ const countUsage = (
   state: DemoState,
   employeeId: string,
   from: Date,
+  until: Date,
 ) =>
   state.transactions
     .filter(
       (transaction) =>
         transaction.employeeId === employeeId &&
-        transaction.status === "Completed" &&
-        new Date(transaction.timestamp) >= from,
+        ["Processing", "Completed", "Awaiting reconciliation"].includes(transaction.status) &&
+        new Date(transaction.timestamp) >= from &&
+        new Date(transaction.timestamp) <= until,
     )
     .reduce((total, transaction) => total + transaction.quantity, 0);
 
@@ -27,8 +29,9 @@ export function requestDispense(
   employeeId: string,
   slotId: string,
   timestamp = new Date(),
+  deviceId = state.devices[0]?.id,
 ): DispenseResult {
-  const device = state.devices[0];
+  const device = state.devices.find((candidate) => candidate.id === deviceId);
   const slot = device?.slots.find((candidate) => candidate.id === slotId);
   const product = state.products.find((candidate) => candidate.id === slot?.productId);
   const employee = state.employees.find((candidate) => candidate.id === employeeId);
@@ -40,6 +43,7 @@ export function requestDispense(
     employeeId,
     deviceId: device?.id ?? "UNKNOWN",
     productId: slot?.productId ?? "UNKNOWN",
+    slotId,
     quantity: 1,
     status: "Processing",
     correlationId: `COR-${String(number).padStart(6, "0")}`,
@@ -56,8 +60,13 @@ export function requestDispense(
     const dayStart = new Date(timestamp);
     dayStart.setHours(0, 0, 0, 0);
     const monthStart = new Date(timestamp.getFullYear(), timestamp.getMonth(), 1);
-    const dailyUsage = countUsage(state, employeeId, dayStart);
-    const monthlyUsage = countUsage(state, employeeId, monthStart);
+    if (employee.allocationResetAt) {
+      const reset = new Date(employee.allocationResetAt);
+      if (reset > dayStart) dayStart.setTime(reset.getTime());
+      if (reset > monthStart) monthStart.setTime(reset.getTime());
+    }
+    const dailyUsage = countUsage(state, employeeId, dayStart, timestamp);
+    const monthlyUsage = countUsage(state, employeeId, monthStart, timestamp);
     if (dailyUsage >= employee.dailyLimit) errorCode = "DAILY_LIMIT_REACHED";
     else if (monthlyUsage >= employee.monthlyLimit) errorCode = "MONTHLY_LIMIT_REACHED";
   }
@@ -86,7 +95,7 @@ export function completeDispense(
   }
   const deviceIndex = state.devices.findIndex((device) => device.id === transaction.deviceId);
   const slotIndex = state.devices[deviceIndex]?.slots.findIndex(
-    (slot) => slot.productId === transaction.productId,
+    (slot) => slot.id === transaction.slotId && slot.productId === transaction.productId,
   );
   const slot = state.devices[deviceIndex]?.slots[slotIndex];
   if (!slot || slot.quantity < transaction.quantity) {

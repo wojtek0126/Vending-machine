@@ -13,4 +13,5 @@ Common preconditions: local server running, seed state loaded in an isolated bro
 | TC-07 | P0 | Completed transaction | Apply same completion twice | One deduction and movement | Vitest |
 | TC-08 | P1 | Processing transaction | Reload before completion | Open question: expected recovery; capture actual state and evidence | Manual; not yet executed |
 | TC-09 | P1 | Offline device fixture | Request A1 | Domain rejects; compare displayed status to device state | Domain Vitest; UI manual not yet executed |
-| TC-10 | P1 | Fault, sync, release/admin workflows | Exercise each requested scenario | Defined by agreed feature criteria | Blocked: features absent |
+| TC-10 | P1 | Fault, sync and admin workflows | Exercise each simulated scenario | Defined by agreed feature criteria | API unit tests exist; UI regression pending |
+| TC-11 | P1 | Release workflows | Exercise promotion and rollback | Defined by agreed feature criteria | Blocked: feature absent |

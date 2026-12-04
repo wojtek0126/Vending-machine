@@ -1,4 +1,4 @@
-import type { DemoState } from "../domain/types";
+import type { DemoState, Device } from "../domain/types";
 
 const slots = [
   ["A1", "gloves", 18, 30, 5],
@@ -66,23 +66,36 @@ export const seedState: DemoState = {
     { id: "batteries", name: "AA batteries", category: "Supplies", icon: "🔋", description: "Industrial alkaline, 2 pack" },
   ],
   devices: [
-    {
-      id: "VM-PLANT-001",
-      location: "Assembly floor · Bay 3",
+    ["VM-PLANT-001", "Assembly floor · Bay 3"],
+    ["VM-PLANT-002", "Maintenance workshop"],
+    ["VM-PLANT-003", "Warehouse · North"],
+    ["VM-PLANT-004", "Production line · East"],
+    ["VM-PLANT-005", "Logistics center"],
+  ].map(([id, location]): Device => {
+    const seededSlots = slots.map(([slotId, productId, quantity, capacity, minimumStock]) => ({
+      id: slotId,
+      productId,
+      quantity,
+      capacity,
+      minimumStock,
+    }));
+    return {
+      id,
+      location,
       connectivity: "Online",
       firmwareVersion: "1.8.2",
       softwareVersion: "0.1.0",
       lastSynchronizedAt: "2026-12-04T08:30:00.000Z",
-      slots: slots.map(([id, productId, quantity, capacity, minimumStock]) => ({
-        id,
-        productId,
-        quantity,
-        capacity,
-        minimumStock,
-      })),
-    },
-  ],
+      slots: seededSlots,
+      centralSlots: structuredClone(seededSlots),
+      faults: [],
+      responseDelayMs: 2000,
+    };
+  }),
   transactions: [],
   inventoryMovements: [],
   nextTransactionNumber: 1,
+  logs: [],
+  nextLogNumber: 1,
+  nextMovementNumber: 1,
 };

@@ -22,4 +22,12 @@
 
 **Reasoning:** Rejections and uncertain confirmations must not silently change stock or trigger duplicate dispensing.
 
-**Consequences:** In-flight transaction recovery and reconciliation across reloads will be addressed with the device/fault simulation milestones.
+**Consequences:** Lost confirmation after simulated physical delivery is marked awaiting reconciliation and can be confirmed without redispensing. Browser reload during processing remains unresolved and visible.
+
+## ADR 004 — Device-local and central snapshots
+
+**Decision:** Model five devices in LocalStorage, each with a separate physical slot snapshot, central slot snapshot, fault configuration, and connectivity state. The in-process simulated API owns operations and records audit events.
+
+**Reasoning:** Test device-specific failure and synchronization behavior deterministically without real hardware or external services.
+
+**Consequences:** Synchronization explicitly copies device state to central. There is no distributed conflict resolution, network protocol, multi-tab locking, or production authentication. One-time faults are consumed only when their stage is reached.

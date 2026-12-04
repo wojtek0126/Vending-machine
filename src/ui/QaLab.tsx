@@ -15,7 +15,7 @@ export default function QaLab() {
           <li><strong>Requirements coverage:</strong> <span>Not yet executed in this view.</span> <a href={`${repo}/blob/main/docs/qa/REQUIREMENTS_TRACEABILITY.md`}>Traceability</a></li>
           <li><strong>Known issues:</strong> <span>Manually reviewed code inspection; reproduction pending.</span> <a href={`${repo}/blob/main/docs/qa/KNOWN_ISSUES.md`}>Known issues</a></li>
           <li><strong>Fleet release status:</strong> <span>Not yet implemented or executed.</span></li>
-          <li><strong>Fault injection:</strong> <span>Not yet implemented or executed.</span></li>
+          <li><strong>Fault injection:</strong> <span>Simulated demonstration; execution results are not imported here.</span> <a href="#administration">Open simulator</a></li>
           <li><strong>AI QA findings:</strong> <span>Not yet executed; human review required.</span></li>
           <li><strong>Test reports and video:</strong> <span>Not yet executed in this view.</span> <a href={`${repo}/actions`}>Find evidence in a completed run</a></li>
         </ul>
