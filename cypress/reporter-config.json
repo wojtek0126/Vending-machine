@@ -1,0 +1,13 @@
+{
+  "reporterEnabled": "spec, mocha-junit-reporter, mochawesome",
+  "mochaJunitReporterReporterOptions": {
+    "mochaFile": "cypress/reports/junit/results-[hash].xml"
+  },
+  "mochawesomeReporterOptions": {
+    "reportDir": "cypress/reports/html",
+    "overwrite": false,
+    "html": true,
+    "json": true,
+    "quiet": true
+  }
+}
