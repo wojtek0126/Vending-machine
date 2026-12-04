@@ -7,7 +7,7 @@ describe("vending smoke", () => {
     cy.contains("h1", "Vending").should("be.visible");
     cy.get('[data-testid^="slot-"]').should("have.length", 9);
     cy.byTestId("employee-select").select("EMP-1002").should("have.value", "EMP-1002");
-    cy.contains("Sam Rivera").should("be.visible");
+    cy.contains(".employee-summary strong", "Sam Rivera").should("be.visible");
     cy.byTestId("slot-A1").should("contain", "18 IN STOCK");
   });
 
