@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDemoState, resetDemoState, saveDemoState } from "../data/storage";
 import { beginDispense, finishDispense } from "../api/simulator";
 import type { DemoState, Transaction } from "../domain/types";
+import QaLab from "./QaLab";
 import Administration from "./Administration";
 
 function App() {
@@ -94,6 +95,7 @@ function App() {
           <span>FIELDKIT <span className="brand-sub">/ SMART SUPPLY</span></span>
         </a>
         <div className="topbar-actions">
+          <a className="qa-link" href="#qa-laboratory">QA LAB</a>
           <span className="environment-tag"><span className="pulse-dot" /> SIMULATION</span>
           <a className="admin-link" href="#administration">ADMIN</a>
           <button className="icon-button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
@@ -217,6 +219,7 @@ function App() {
         </section>
 
         <Administration state={state} deviceId={deviceId} selectDevice={setDeviceId} apply={apply} />
+        <QaLab />
         <footer className="page-footer"><span>FIELDKIT SMART SUPPLY <b>·</b> QA PORTFOLIO SIMULATION</span><button type="button" className="reset-button" onClick={handleReset} data-testid="reset-demo">RESET DEMO DATA</button></footer>
       </div>
     </main>

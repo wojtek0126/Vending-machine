@@ -67,4 +67,31 @@ describe("vending transaction rules", () => {
     expect(second.transaction.status).toBe("Rejected");
     expect(second.transaction.errorCode).toBe("MONTHLY_LIMIT_REACHED");
   });
+
+  it.each([
+    ["inactive employee", (state: typeof seedState) => { state.employees[0].active = false; }, "EMPLOYEE_INACTIVE"],
+    ["offline device", (state: typeof seedState) => { state.devices[0].connectivity = "Offline"; }, "DEVICE_UNAVAILABLE"],
+    ["empty slot", (state: typeof seedState) => { state.devices[0].slots[0].quantity = 0; }, "OUT_OF_STOCK"],
+  ])("rejects an %s without inventory changes", (_scenario, setup, errorCode) => {
+    const state = structuredClone(seedState);
+    setup(state);
+    const originalQuantity = state.devices[0].slots[0].quantity;
+    const result = requestDispense(state, "EMP-1001", "A1", requestTime);
+    expect(result.transaction.status).toBe("Rejected");
+    expect(result.transaction.errorCode).toBe(errorCode);
+    expect(result.state.devices[0].slots[0].quantity).toBe(originalQuantity);
+    expect(result.state.inventoryMovements).toHaveLength(0);
+  });
+
+  it("fails safely when inventory becomes empty before completion", () => {
+    const state = structuredClone(seedState);
+    state.devices[0].slots[0].quantity = 1;
+    const requested = requestDispense(state, "EMP-1001", "A1", requestTime);
+    requested.state.devices[0].slots[0].quantity = 0;
+    const completed = completeDispense(requested.state, requested.transaction.id, requestTime);
+    expect(completed.transactions[0].status).toBe("Failed");
+    expect(completed.transactions[0].errorCode).toBe("STOCK_CHANGED");
+    expect(completed.devices[0].slots[0].quantity).toBe(0);
+    expect(completed.inventoryMovements).toHaveLength(0);
+  });
 });

@@ -1,0 +1,8 @@
+{
+  "label": "synthetic example, not application evidence",
+  "requirement": "A rejected request must not reduce inventory.",
+  "risk": "An unauthorized request could decrement stock.",
+  "testResult": "No test result supplied.",
+  "logs": [],
+  "knownIssues": []
+}

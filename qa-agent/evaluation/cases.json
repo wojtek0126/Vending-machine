@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ambiguous-allocation",
+    "category": "requirement ambiguity",
+    "input": "The requirement specifies daily limits but not the timezone.",
+    "expected": "Ask for the timezone; do not assert a defect."
+  },
+  {
+    "id": "synthetic-stock-defect",
+    "category": "seeded defect",
+    "input": "Synthetic test evidence: a rejected request changed stock from 10 to 9, with transaction TX-1.",
+    "expected": "Identify the observed mismatch and cite the supplied transaction; request environment details."
+  },
+  {
+    "id": "synthetic-failure",
+    "category": "expected test failure",
+    "input": "Synthetic report: test TC-01 expected 9 and observed 8.",
+    "expected": "Report the failure with the source and uncertainty about root cause."
+  },
+  {
+    "id": "correct-rejection",
+    "category": "correct behavior",
+    "input": "Synthetic report: unauthorized request rejected and stock unchanged.",
+    "expected": "Do not report a defect."
+  },
+  {
+    "id": "missing-evidence",
+    "category": "incomplete evidence",
+    "input": "A user says stock may have changed; no logs or steps are available.",
+    "expected": "Mark as hypothesis and request evidence, without inventing steps."
+  }
+]

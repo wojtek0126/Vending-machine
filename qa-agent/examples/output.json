@@ -1,0 +1,9 @@
+{
+  "label": "synthetic example, not an actual model response",
+  "kind": "hypothesis",
+  "finding": "Verify that unauthorized requests do not deduct stock.",
+  "evidence": "Input requirement and risk; no test result supplied.",
+  "reference": "Example requirement",
+  "confidence": "Low: execution evidence is absent.",
+  "humanReview": "Run a reproducible negative test and inspect inventory before and after."
+}
