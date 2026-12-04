@@ -1,5 +1,7 @@
 # FieldKit — Virtual Smart Vending Machine
 
+**[Open the live app](https://wojtek0126.github.io/Vending-machine/)**
+
 FieldKit is a QA portfolio simulation of an industrial vending machine for workplace supplies. It uses seeded identities and simulated device state; it does not connect to real employees, inventory systems, payment services, or hardware.
 
 ## Project objectives
