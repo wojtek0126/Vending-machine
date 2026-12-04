@@ -2,6 +2,8 @@
 
 FieldKit is a QA portfolio simulation of an industrial vending machine for workplace supplies. It uses seeded identities and simulated device state; it does not connect to real employees, inventory systems, payment services, or hardware.
 
+**Live app:** https://wojtek0126.github.io/Vending-machine/
+
 ## Project objectives
 
 The project demonstrates testable vending workflows, inventory and employee rules, simulated device communication, deterministic failure injection, and observable transaction history. Simulated software releases are not implemented.
@@ -112,4 +114,4 @@ GITHUB_PAGES=true npm run build
 
 Publish the generated `dist/` directory using a GitHub Actions Pages workflow or the repository's configured Pages deployment source.
 
-The configured Pages address is [wojtek0126.github.io/Vending-machine/](https://wojtek0126.github.io/Vending-machine/); availability has not yet been verified. GitHub Pages must use GitHub Actions as its source and the quality workflow must first complete successfully on `main`. The repository default branch currently differs from `main`; repository administrators may need to update the default branch and Pages environment settings for their preferred workflow.
+GitHub Pages uses GitHub Actions as its source; the quality workflow must complete successfully on `main` before deployment. The repository default branch currently differs from `main`; repository administrators may need to update the default branch for their preferred workflow.
