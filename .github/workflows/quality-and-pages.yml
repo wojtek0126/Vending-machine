@@ -33,6 +33,10 @@ jobs:
           GITHUB_PAGES: "true"
       - name: Run Cypress regression
         run: npm run test:e2e:local
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright regression
+        run: npm run test:playwright
       - name: Upload execution evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -42,6 +46,8 @@ jobs:
             cypress/reports/
             cypress/screenshots/
             cypress/videos/
+            playwright/reports/
+            playwright/test-results/
           if-no-files-found: warn
           retention-days: 14
       - name: Upload Pages artifact

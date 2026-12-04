@@ -4,3 +4,6 @@ dist/
 cypress/videos/
 cypress/screenshots/
 cypress/reports/
+playwright/reports/
+playwright/test-results/
+test-results/

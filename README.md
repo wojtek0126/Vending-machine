@@ -23,6 +23,7 @@ React UI -> domain transaction rules -> simulated device state
             |                          |
             +------ LocalStorage ------+
 Cypress -> browser UI / LocalStorage     Vitest -> domain rules
+Playwright -> browser UI / simulated API
 GitHub Actions -> checks + evidence -> GitHub Pages (main only)
 ```
 
@@ -53,11 +54,20 @@ npm run typecheck
 npm test
 npm run test:e2e:smoke:local
 npm run test:e2e:local
+npm run test:playwright
 ```
 
-Cypress specs are organized by business domain in `cypress/e2e`, with shared commands and workflow helpers in `cypress/support`. Each test initializes a clone of the application's seeded fixture before loading the page. Cypress requires its desktop binary and OS dependencies; `CYPRESS_INSTALL_BINARY=0` permits type-checking only, not running tests. JUnit and HTML results go to `cypress/reports`, failure screenshots to `cypress/screenshots`, and recordings to `cypress/videos`.
+Cypress specs are organized by business domain in `cypress/e2e`; Playwright specs are organized in `playwright/e2e` with shared fixture setup and workflow helpers in `playwright/fixtures`. Each browser test initializes an isolated clone of the deterministic seed before loading the page. Cypress requires its desktop binary and OS dependencies; `CYPRESS_INSTALL_BINARY=0` permits type-checking only, not running Cypress. Playwright uses the bundled Chromium in CI and can use an installed Chrome locally with `PLAYWRIGHT_EXECUTABLE_PATH=/path/to/chrome npm run test:playwright`. Type-checking covers both frameworks. Cypress JUnit/HTML reports, failure screenshots and recordings go to `cypress/reports`, `cypress/screenshots` and `cypress/videos`; Playwright JUnit/HTML reports and failure traces/screenshots go to `playwright/reports` and `playwright/test-results`, with CI-retained videos on failure. Locally generated reports are ignored by git.
 
-The quality workflow runs type checks, unit tests, a Pages build, and the available Cypress regression on pull requests, pushes to `main`, and manual invocation. It uploads evidence even when checks fail. On a successful push to `main` only, it publishes the built artifact to Pages. Recorded videos are downloadable from a real workflow run's `qa-evidence-*` artifact; no demo video is available until a Cypress run actually succeeds. The QA Laboratory view links to evidence but does not import live results.
+### Playwright automation coverage
+
+The current Playwright catalog has **17 end-to-end scenarios across 5 workflows**: smoke (2), inventory and synchronization (4), employee permissions and daily limits (3), fleet and simulated faults/reconciliation (4), and administration/audit (4). On 2026-12-04, **17/17 passed locally** using system Chrome. This is 100% of the explicitly listed Playwright scenario catalog—not 100% of all business requirements, risks, devices, faults, or planned features. See [scenario-level coverage and exclusions](docs/qa/PLAYWRIGHT_COVERAGE.md).
+
+Automated browser scope: seeded slot and identity rendering; successful dispense and exactly-once inventory movement; empty and low-stock behavior; explicit local-to-central sync; authorization, inactive identity, daily allocation limit; five-device inventory isolation; offline rejection; motor failure; lost-confirmation reconciliation; employee/product creation; searchable transaction/log records; CSV log export. Unit tests cover additional simulated API fault variants, but they are not counted as Playwright coverage.
+
+Not covered by Playwright yet: monthly-limit UI behavior, employee/product editing and reset, JSON/transaction export, every fault variant (including jam, sensor, HTTP 500/503, delay, duplicate, restart and incompatible version), synchronization failure UI, reload recovery, external HTTP/hardware integration, and release management (not implemented). Cypress and Vitest coverage is reported separately; do not aggregate framework case counts as requirement coverage.
+
+The quality workflow runs type checks, unit tests, a Pages build, Cypress and Playwright regression on pull requests, pushes to `main`, and manual invocation. It uploads evidence even when checks fail. On a successful push to `main` only, it publishes the built artifact to Pages. Reports, traces, screenshots and recorded videos are downloadable from a real workflow run's `qa-evidence-*` artifact. The QA Laboratory view links to evidence but does not import live results.
 
 The [optional AI-assisted QA protocol](qa-agent/README.md) provides Claude Code instructions, prompts, synthetic examples and an evaluation rubric. It is not an implemented autonomous agent, and no Claude Code run or evaluation has been performed. Human QA reviews all findings and release decisions. See the [portfolio case study](docs/qa/PORTFOLIO_CASE_STUDY.md).
 
