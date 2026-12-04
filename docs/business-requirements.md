@@ -14,7 +14,7 @@ The application simulates an industrial vending machine that distributes workpla
 
 ## Follow-on workflows
 
-The product roadmap includes employee and inventory administration, five independent devices with central/local inventory comparison, deterministic fault injection, searchable/exportable audit data, simulated staged releases, and accessible responsive administration views. These are not claims about the current milestone; see the README for current implementation limits.
+The current simulator includes employee and inventory administration, five independent devices with central/local inventory comparison, deterministic fault injection, and searchable/exportable transaction and audit data. Simulated staged releases remain on the roadmap; see the README for implementation limits.
 
 ## Safety and demonstration constraints
 

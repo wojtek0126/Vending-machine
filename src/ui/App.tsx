@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { loadDemoState, resetDemoState, saveDemoState } from "../data/storage";
-import { completeDispense, requestDispense } from "../domain/vending";
+import { beginDispense, finishDispense } from "../api/simulator";
 import type { DemoState, Transaction } from "../domain/types";
+import Administration from "./Administration";
 
 function App() {
   const [state, setState] = useState<DemoState>(() => loadDemoState());
+  const stateRef = useRef(state);
+  const timerRef = useRef<number | undefined>(undefined);
   const [employeeId, setEmployeeId] = useState(state.employees[0]?.id ?? "");
+  const [deviceId, setDeviceId] = useState(state.devices[0]?.id ?? "");
   const [selectedSlotId, setSelectedSlotId] = useState(state.devices[0]?.slots[0]?.id ?? "");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [notice, setNotice] = useState("");
@@ -15,7 +19,15 @@ function App() {
     saveDemoState(state);
   }, [state]);
 
-  const device = state.devices[0];
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const apply = (operation: (current: DemoState) => DemoState) => {
+    const next = operation(stateRef.current);
+    stateRef.current = next;
+    setState(next);
+  };
+
+  const device = state.devices.find((item) => item.id === deviceId);
   const employee = state.employees.find((item) => item.id === employeeId);
   const selectedSlot = device?.slots.find((item) => item.id === selectedSlotId);
   const selectedProduct = state.products.find((item) => item.id === selectedSlot?.productId);
@@ -35,28 +47,35 @@ function App() {
   const handleDispense = () => {
     if (!selectedSlot || !employee || isDispensing) return;
     setNotice("");
-    const result = requestDispense(state, employeeId, selectedSlot.id);
-    setState(result.state);
-    if (result.transaction.status === "Rejected") {
-      setNotice(`Request rejected · ${result.transaction.errorCode?.replaceAll("_", " ")}`);
+    const result = beginDispense(stateRef.current, employeeId, deviceId, selectedSlot.id);
+    apply(() => result.state);
+    if (result.transaction.status !== "Processing") {
+      setNotice(`Request ${result.transaction.status.toLowerCase()} · ${result.transaction.errorCode?.replaceAll("_", " ")}`);
       return;
     }
 
     setIsDispensing(true);
-    window.setTimeout(() => {
-      setState((current) => completeDispense(current, result.transaction.id));
+    timerRef.current = window.setTimeout(() => {
+      const next = finishDispense(stateRef.current, result.transaction.id);
+      apply(() => next);
       setIsDispensing(false);
-      setNotice(`${selectedProduct?.name ?? "Item"} dispensed successfully.`);
-    }, 1400);
+      const final = next.transactions.find((item) => item.id === result.transaction.id);
+      if (final?.status === "Completed") setNotice(`${selectedProduct?.name ?? "Item"} dispensed successfully.`);
+      else if (final?.status === "Awaiting reconciliation") setNotice(`Awaiting reconciliation · ${final.errorCode?.replaceAll("_", " ")}`);
+      else setNotice(`Request failed · ${final?.errorCode?.replaceAll("_", " ") ?? "UNKNOWN"}`);
+    }, result.delayMs);
   };
 
   const handleReset = () => {
     if (!window.confirm("Reset all demo transactions and inventory to the original seed data?")) {
       return;
     }
+    window.clearTimeout(timerRef.current);
+    setIsDispensing(false);
     const freshState = resetDemoState();
-    setState(freshState);
+    apply(() => freshState);
     setEmployeeId(freshState.employees[0]?.id ?? "");
+    setDeviceId(freshState.devices[0]?.id ?? "");
     setSelectedSlotId(freshState.devices[0]?.slots[0]?.id ?? "");
     setNotice("Demonstration data reset.");
   };
@@ -76,6 +95,7 @@ function App() {
         </a>
         <div className="topbar-actions">
           <span className="environment-tag"><span className="pulse-dot" /> SIMULATION</span>
+          <a className="admin-link" href="#administration">ADMIN</a>
           <button className="icon-button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
             {theme === "dark" ? "☼" : "☾"}
           </button>
@@ -89,7 +109,7 @@ function App() {
             <h1>Vending <span>machine</span></h1>
             <p className="intro-copy">Select a supply and identify yourself to request a dispense.</p>
           </div>
-          <div className="device-online"><span className="status-dot" /> DEVICE ONLINE <span className="device-id">{device?.id}</span></div>
+          <div className="device-online"><span className={`status-dot ${device?.connectivity !== "Online" ? "status-offline" : ""}`} /> DEVICE {device?.connectivity.toUpperCase()} <span className="device-id">{device?.id}</span></div>
         </section>
 
         <section className="metrics" aria-label="Machine summary">
@@ -101,7 +121,7 @@ function App() {
         <div className="content-grid" id="machine">
           <section className="machine-panel panel">
             <div className="panel-heading">
-              <div><div className="eyebrow">UNIT VM-01</div><h2>Machine inventory</h2></div>
+              <div><div className="eyebrow">{device?.id}</div><h2>Machine inventory</h2></div>
               <span className="slot-count">9 SLOTS</span>
             </div>
             <div className="machine-body">
@@ -139,6 +159,11 @@ function App() {
           <aside className="request-column">
             <section className="request-panel panel">
               <div className="panel-heading compact-heading"><div><div className="eyebrow">NEW REQUEST</div><h2>Dispense item</h2></div><span className="step-badge">01</span></div>
+              <label className="field-label" htmlFor="device-select">VENDING DEVICE</label>
+              <select id="device-select" value={deviceId} onChange={(event) => setDeviceId(event.target.value)} data-testid="device-select">
+                {state.devices.map((item) => <option key={item.id} value={item.id}>{item.id} · {item.location}</option>)}
+              </select>
+              {state.devices.some((item) => item.faults.length > 0) && <p className="fault-indicator" role="status">⚠ FAULT SIMULATION ACTIVE{device?.faults.length ? ` · ${device.faults.length} on selected device` : " · another device"}</p>}
               <label className="field-label" htmlFor="employee">EMPLOYEE IDENTITY</label>
               <select id="employee" value={employeeId} onChange={(event) => setEmployeeId(event.target.value)} data-testid="employee-select">
                 {state.employees.map((item) => <option key={item.id} value={item.id}>{item.name} · {item.department}</option>)}
@@ -154,7 +179,7 @@ function App() {
                 <div className="selection-meta"><span>SLOT <b>{selectedSlot?.id}</b></span><span>AVAILABLE <b>{selectedSlot?.quantity ?? 0} UNITS</b></span></div>
               </div>
 
-              {notice && <div className={`notice ${notice.includes("rejected") ? "notice-error" : "notice-success"}`} role="status" data-testid="dispense-result">{notice}</div>}
+              {notice && <div className={`notice ${notice.includes("rejected") || notice.includes("failed") || notice.includes("Awaiting") ? "notice-error" : "notice-success"}`} role="status" data-testid="dispense-result">{notice}</div>}
               <button
                 type="button"
                 className="dispense-button"
@@ -191,6 +216,7 @@ function App() {
           )}
         </section>
 
+        <Administration state={state} deviceId={deviceId} selectDevice={setDeviceId} apply={apply} />
         <footer className="page-footer"><span>FIELDKIT SMART SUPPLY <b>·</b> QA PORTFOLIO SIMULATION</span><button type="button" className="reset-button" onClick={handleReset} data-testid="reset-demo">RESET DEMO DATA</button></footer>
       </div>
     </main>

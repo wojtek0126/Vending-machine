@@ -15,8 +15,15 @@
 
 ## Planned milestones
 
-1. Administration and inventory management, including refills, product assignment, employee editing, and stock reconciliation.
-2. Five-device fleet, local/central synchronization, device health, and pending transactions.
-3. Deterministic fault injection, visible logs, recoverable/lost confirmations, and CSV/JSON export.
-4. Simulated release lifecycle with smoke/regression gates, pilot deployment, fleet rollout, failure handling, and rollback.
-5. Cypress automation and GitHub Pages deployment workflow.
+1. Simulated release lifecycle with smoke/regression gates, pilot deployment, fleet rollout, failure handling, and rollback.
+2. Recovery for a browser reload during processing and robust multi-tab concurrency.
+3. Cypress automation and GitHub Pages deployment workflow.
+
+## Device and administration milestone
+
+- Five independent devices expose local inventory, connectivity, versions, pending transactions and synchronization timestamps.
+- The administration panel can edit employees and products, refill or adjust stock, and configure empty-slot assignments and thresholds.
+- Device inventory and central snapshots can be compared and manually synchronized; failed synchronization leaves discrepancies intact.
+- Deterministic per-device faults are visible, individually clearable, and support one-time or persistent activation.
+- Physically dispensed transactions with uncertain confirmation require manual reconciliation without an additional dispense.
+- Transaction history and system logs are searchable and exportable as CSV or JSON.
