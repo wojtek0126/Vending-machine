@@ -57,7 +57,19 @@ npm run test:e2e:local
 
 Cypress specs are organized by business domain in `cypress/e2e`, with shared commands and workflow helpers in `cypress/support`. Each test initializes a clone of the application's seeded fixture before loading the page. Cypress requires its desktop binary and OS dependencies; `CYPRESS_INSTALL_BINARY=0` permits type-checking only, not running tests. JUnit and HTML results go to `cypress/reports`, failure screenshots to `cypress/screenshots`, and recordings to `cypress/videos`.
 
-The quality workflow runs type checks, unit tests, a Pages build, and the available Cypress regression on pull requests, pushes to `main`, and manual invocation. It uploads evidence even when checks fail. On a successful push to `main` only, it publishes the built artifact to Pages. Recorded videos are downloadable from a real workflow run's `qa-evidence-*` artifact; no demo video is available until a Cypress run actually succeeds. The QA Laboratory view links to evidence but does not import live results.
+### Cypress coverage and scope
+
+The Cypress suite contains **6 end-to-end scenarios across 3 specs**:
+
+| Area | Scenarios |
+| --- | --- |
+| Smoke (2) | Load the machine, display nine slots and select an employee; dispense an authorized item and record one inventory movement and correlation ID. |
+| Inventory (2) | Block dispensing from an empty slot; display low stock at the configured threshold. |
+| Employee permissions (2) | Reject an unauthorized product request without reducing stock; reject an inactive employee without reducing stock. |
+
+These six scenarios passed in [GitHub Actions run 47366926313](https://github.com/wojtek0126/Vending-machine/actions/runs/47366926313) on 2026-12-04. This is the size and result of the current Cypress suite, **not** a percentage of all requirements or code covered. Daily/monthly limits, duplicate completion and selected simulated-device faults are covered separately by Vitest; administration, fleet synchronization, fault injection, reconciliation and release workflows are not covered by the Cypress suite. Real hardware and external services are not tested.
+
+The quality workflow runs type checks, unit tests, a Pages build, and the Cypress regression on pull requests, pushes to `main`, and manual invocation. It uploads evidence even when checks fail. On a successful push to `main` only, it publishes the built artifact to Pages. Recorded videos are downloadable from a real workflow run's `qa-evidence-*` artifact. The QA Laboratory view links to evidence but does not import live results.
 
 The [optional AI-assisted QA protocol](qa-agent/README.md) provides Claude Code instructions, prompts, synthetic examples and an evaluation rubric. It is not an implemented autonomous agent, and no Claude Code run or evaluation has been performed. Human QA reviews all findings and release decisions. See the [portfolio case study](docs/qa/PORTFOLIO_CASE_STUDY.md).
 
