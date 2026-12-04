@@ -1,0 +1,88 @@
+import type { DemoState } from "../domain/types";
+
+const slots = [
+  ["A1", "gloves", 18, 30, 5],
+  ["A2", "glasses", 12, 24, 4],
+  ["A3", "earplugs", 25, 40, 8],
+  ["B1", "dust-masks", 15, 30, 5],
+  ["B2", "screwdrivers", 8, 16, 3],
+  ["B3", "measuring-tape", 10, 20, 3],
+  ["C1", "drill-bits", 6, 18, 4],
+  ["C2", "helmets", 4, 12, 3],
+  ["C3", "batteries", 20, 36, 6],
+] as const;
+
+export const seedState: DemoState = {
+  employees: [
+    {
+      id: "EMP-1001",
+      name: "Alex Morgan",
+      department: "Assembly",
+      role: "Operator",
+      active: true,
+      permittedProductIds: ["gloves", "glasses", "earplugs", "dust-masks"],
+      dailyLimit: 5,
+      monthlyLimit: 60,
+    },
+    {
+      id: "EMP-1002",
+      name: "Sam Rivera",
+      department: "Maintenance",
+      role: "Technician",
+      active: true,
+      permittedProductIds: [
+        "gloves",
+        "glasses",
+        "earplugs",
+        "dust-masks",
+        "screwdrivers",
+        "measuring-tape",
+        "drill-bits",
+        "batteries",
+      ],
+      dailyLimit: 8,
+      monthlyLimit: 100,
+    },
+    {
+      id: "EMP-1003",
+      name: "Jordan Lee",
+      department: "Operations",
+      role: "Supervisor",
+      active: true,
+      permittedProductIds: slots.map((slot) => slot[1]),
+      dailyLimit: 12,
+      monthlyLimit: 180,
+    },
+  ],
+  products: [
+    { id: "gloves", name: "Safety gloves", category: "PPE", icon: "🧤", description: "Cut-resistant, size L" },
+    { id: "glasses", name: "Protective glasses", category: "PPE", icon: "🥽", description: "Clear anti-fog lenses" },
+    { id: "earplugs", name: "Earplugs", category: "PPE", icon: "🔇", description: "Reusable hearing protection" },
+    { id: "dust-masks", name: "Dust masks", category: "PPE", icon: "😷", description: "FFP2 particulate mask" },
+    { id: "screwdrivers", name: "Screwdriver set", category: "Tools", icon: "🪛", description: "Insulated precision set" },
+    { id: "measuring-tape", name: "Measuring tape", category: "Tools", icon: "📏", description: "5 m impact-resistant case" },
+    { id: "drill-bits", name: "Drill bits", category: "Tools", icon: "🔩", description: "HSS metal bit assortment" },
+    { id: "helmets", name: "Safety helmet", category: "PPE", icon: "⛑️", description: "Adjustable protective helmet" },
+    { id: "batteries", name: "AA batteries", category: "Supplies", icon: "🔋", description: "Industrial alkaline, 2 pack" },
+  ],
+  devices: [
+    {
+      id: "VM-PLANT-001",
+      location: "Assembly floor · Bay 3",
+      connectivity: "Online",
+      firmwareVersion: "1.8.2",
+      softwareVersion: "0.1.0",
+      lastSynchronizedAt: "2026-12-04T08:30:00.000Z",
+      slots: slots.map(([id, productId, quantity, capacity, minimumStock]) => ({
+        id,
+        productId,
+        quantity,
+        capacity,
+        minimumStock,
+      })),
+    },
+  ],
+  transactions: [],
+  inventoryMovements: [],
+  nextTransactionNumber: 1,
+};
